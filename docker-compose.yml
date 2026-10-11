@@ -38,7 +38,7 @@ services:
       - mysql_data:/var/lib/mysql
 
   node:
-    image: node:14-slim
+    image: node:22-slim
     tty: true
     working_dir: /app
     volumes:
