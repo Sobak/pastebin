@@ -32,6 +32,8 @@
             <label for="key" class="required">Key</label>
             <input type="password" name="key" id="key">
 
+            {{ csrf_field() }}
+
             <button type="submit" class="button">Remove paste</button>
         </form>
     </div>

@@ -86,6 +86,9 @@ All pastes
         @endforeach
         </tbody>
     </table>
+
+    {{ csrf_field() }}
+
     </form>
 </div>
 

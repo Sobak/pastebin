@@ -1,6 +1,6 @@
-FROM php:7.4.33-fpm
+FROM php:8.3.15-fpm
 
-COPY --from=composer:2.5.8 /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2.8.12 /usr/bin/composer /usr/bin/composer
 
 RUN apt-get update -qq && \
     apt-get upgrade -y && \

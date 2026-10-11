@@ -33,6 +33,8 @@
         <label for="content" class="required">Code</label>
         <textarea name="content" id="content" class="code" cols="30" rows="20">{{ old('content', $paste->content) }}</textarea>
 
+        {{ csrf_field() }}
+
         <button type="submit" class="button">update</button>
     </form>
 
