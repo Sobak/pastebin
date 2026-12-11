@@ -41,11 +41,41 @@ if (document.querySelector('textarea#content') !== null) {
     });
 }
 
+// Fetch a fresh reCAPTCHA token (if enabled for the form) right before submitting it
+// Tokens expire after two minutes so they can't be generated on page load
+function submitPasteForm(form) {
+    const siteKey = form.dataset.recaptchaKey;
+
+    if (!siteKey || typeof grecaptcha === 'undefined') {
+        form.submit();
+        return;
+    }
+
+    grecaptcha.enterprise.ready(async () => {
+        try {
+            form.querySelector('input[name="recaptcha_token"]').value =
+                await grecaptcha.enterprise.execute(siteKey, {action: 'PASTE'});
+        } catch (error) {
+            console.log('Error while fetching reCAPTCHA token', error);
+        }
+
+        form.submit();
+    });
+}
+
 // Try auto-detecting language when submitting paste with no lang set
 if (document.getElementById('paste-form')) {
     let hasRejectedSuggestion = false;
 
     document.getElementById('paste-form').addEventListener('submit', event => {
+        // Forms using reCAPTCHA must always go through submitPasteForm() to obtain the token
+        const submitWithoutDetection = () => {
+            if (event.target.dataset.recaptchaKey) {
+                event.preventDefault();
+                submitPasteForm(event.target);
+            }
+        };
+
         const title = event.target.querySelector('input[name="title"]').value.trim();
         const content = event.target.querySelector('textarea[name="content"]').value;
         const languageField = event.target.querySelector('input[name="language"]');
@@ -53,16 +83,19 @@ if (document.getElementById('paste-form')) {
         if (hasRejectedSuggestion) {
             // User already rejected our suggestion once, don't bother them again
             // This allows to still submit the paste without language provided
+            submitWithoutDetection();
             return;
         }
 
         if (languageField.value.trim() !== '') {
             // Language already provided, no need to detect
+            submitWithoutDetection();
             return;
         }
 
         if (content.trim() === '') {
             // Content is empty, save one API call and let validator do its part
+            submitWithoutDetection();
             return;
         }
 
@@ -93,19 +126,19 @@ if (document.getElementById('paste-form')) {
 
                     if (confirm(message)) {
                         languageField.value = json.language;
-                        event.target.submit();
+                        submitPasteForm(event.target);
                     } else {
                         hasRejectedSuggestion = true;
                         languageField.focus();
                     }
                 } else {
-                    event.target.submit();
+                    submitPasteForm(event.target);
                 }
             })
             .catch(error => {
                 console.log('Error while detecting language', error);
 
-                event.target.submit();
+                submitPasteForm(event.target);
             });
     });
 }

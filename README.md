@@ -18,6 +18,7 @@ For live demo please visit [paste.sobak.pl](http://paste.sobak.pl)
 - downloading pastes
 - showing raw paste representation
 - paste's programming language detection assistance
+- optional integration with ReCAPTCHA for spam protection
 
 ## Setup
 
@@ -46,6 +47,13 @@ was created in.
 
 They can accept the suggestion to reduce the likelihood of adding a paste without the
 programming language specified.
+
+## Spam protection
+
+You can benefit from built-in integration with Google's ReCAPTCHA in case your instance
+is targeted by the spammers (like mine). Simply fill-in the `RECAPTCHA_` env variables
+based on `.env.example`. Integration is optional and won't be used in case the values are
+not set.
 
 ## ShareX support
 

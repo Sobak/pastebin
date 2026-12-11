@@ -6,6 +6,7 @@ use App\Exceptions\SpamAttemptException;
 use App\Models\Paste;
 use App\Services\Highlighter;
 use App\Services\LanguageDetectorService;
+use App\Services\RecaptchaService;
 use App\Services\Slugger;
 use App\Services\SpamDetectorService;
 use App\Support\StringUtils;
@@ -21,8 +22,12 @@ class PasteController extends Controller
         return view('create');
     }
 
-    public function store(Request $request, Highlighter $highlighter, SpamDetectorService $spamDetector)
-    {
+    public function store(
+        Request $request,
+        Highlighter $highlighter,
+        SpamDetectorService $spamDetector,
+        RecaptchaService $recaptcha
+    ) {
         if ($request->file('paste')) {
             $file = $request->file('paste');
 
@@ -34,6 +39,15 @@ class PasteController extends Controller
             $content = $file->get();
             $language = $highlighter->getLanguageNameByMime($file->getMimeType());
         } else {
+            // Multipart uploads (e.g. ShareX) can't solve reCAPTCHA so only the web form is checked
+            if (!$recaptcha->verify($request->get('recaptcha_token'), 'PASTE')) {
+                return redirect()
+                    ->back()
+                    ->withInput()
+                    ->with('alert', 'reCAPTCHA verification failed, please try again')
+                    ->with('alert-type', 'error');
+            }
+
             $title = $request->get('title');
             $content = $request->get('content') ?? '';
             $language = $highlighter->normalizeLanguageNameOnSave($request->get('language'));

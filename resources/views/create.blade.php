@@ -1,7 +1,7 @@
 @extends('layout')
 
 @section('content')
-<form action="{{ route('index') }}" method="post" id="paste-form">
+<form action="{{ route('index') }}" method="post" id="paste-form" data-recaptcha-key="{{ config('services.recaptcha.key') }}">
     <label for="title">Title</label>
     <input name="title" id="title" value="{{ old('title') }}" autofocus>
 
@@ -34,9 +34,16 @@
     <textarea name="content" id="content" class="code" cols="30" rows="20">{{ old('content') }}</textarea>
 
     {{ csrf_field() }}
+    <input type="hidden" name="recaptcha_token" value="">
 
     <button type="submit" class="button">paste</button>
 </form>
 
 @include('partials.form-help-modals')
 @endsection
+
+@push('header-extra-scripts')
+    @if (config('services.recaptcha.key'))
+        <script async src="https://www.google.com/recaptcha/enterprise.js?render={{ config('services.recaptcha.key') }}"></script>
+    @endif
+@endpush
