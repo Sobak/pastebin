@@ -8,7 +8,7 @@ For live demo please visit [paste.sobak.pl](http://paste.sobak.pl)
 
 ## Features
 
-- the best PHP syntax highlighter out there: [KeyLighter](https://keylighter.kadet.net)
+- the best syntax highlighter written in PHP out there: [KeyLighter](https://keylighter.kadet.net)
   - support for over 35 languages
   - context-aware syntax highlighting
   - nested (e.g. PHP/CSS/JS nested in HTML) highlighting support
