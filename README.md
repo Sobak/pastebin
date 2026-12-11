@@ -25,8 +25,6 @@ In order to set up the project you have to:
 
 1. Install the dependencies with `composer install`
 2. Fill in `.env` file (or set these env variables in the system) based on `.env.example`.
-   **Make sure** to always set `ADMIN_USERNAME` & `ADMIN_PASSWORD` envs for production,
-   otherwise your admin panel will be publicly accessible!
 3. Run database migrations with `php artisan migrate`
 
 ## Local development

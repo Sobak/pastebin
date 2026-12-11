@@ -16,6 +16,10 @@ class AuthenticateAdmin
             return $next($request);
         }
 
+        if (app()->environment('prod') && (empty(config('auth.admin.username')) || empty(config('auth.admin.password')))) {
+            abort(403);
+        }
+
         if (
             empty(config('auth.admin.username'))
             || empty(config('auth.admin.password'))
