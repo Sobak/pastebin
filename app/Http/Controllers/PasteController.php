@@ -2,13 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Exceptions\SpamAttemptException;
 use App\Models\Paste;
 use App\Services\Highlighter;
 use App\Services\LanguageDetectorService;
 use App\Services\RecaptchaService;
 use App\Services\Slugger;
-use App\Services\SpamDetectorService;
 use App\Support\StringUtils;
 use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\JsonResponse;
@@ -25,7 +23,6 @@ class PasteController extends Controller
     public function store(
         Request $request,
         Highlighter $highlighter,
-        SpamDetectorService $spamDetector,
         RecaptchaService $recaptcha
     ) {
         if ($request->file('paste')) {
@@ -59,10 +56,6 @@ class PasteController extends Controller
                 ->withInput()
                 ->with('alert', 'Cannot create a paste with empty body')
                 ->with('alert-type', 'error');
-        }
-
-        if ($spamDetector->isSpamPaste($content)) {
-            throw new SpamAttemptException();
         }
 
         $paste = new Paste();
@@ -140,7 +133,6 @@ class PasteController extends Controller
         Request $request,
         Paste $paste,
         Highlighter $highlighter,
-        SpamDetectorService $spamDetector
     ) {
         if (! $paste->key) {
             return redirect()
@@ -165,10 +157,6 @@ class PasteController extends Controller
                 ->withInput()
                 ->with('alert', 'Cannot create a paste with empty body')
                 ->with('alert-type', 'error');
-        }
-
-        if ($spamDetector->isSpamPaste($content)) {
-            throw new SpamAttemptException();
         }
 
         $paste->author = $request->get('author');
